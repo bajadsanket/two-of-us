@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Applied Physics — Diploma Notes & Formula Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    .reel-scroll { scroll-snap-type: y mandatory; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .reel-card { scroll-snap-align: start; scroll-snap-stop: always; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .anim-in { animation: fadeSlide 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <!-- 1. COVER VIEW: DIPLOMA APPLIED PHYSICS PORTAL -->
+  <div id="coverView" class="min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="atom" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Applied Physics Hub</h1>
+            <p class="text-[11px] text-slate-500 truncate">Diploma Sem 1 &amp; 2 • Quick Revision</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-cover-tab="formulas" class="cover-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Formulas</button>
+          <button type="button" data-cover-tab="calc" class="cover-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">Calculator</button>
+          <button type="button" data-cover-tab="quiz" class="cover-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">MCQ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center gap-2.5 shadow-sm">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        <input id="coverSearchInput" type="text" autocomplete="off" placeholder="Search formulas, units, or enter topic code..." class="w-full text-sm text-slate-800 placeholder-slate-400 outline-none bg-transparent" />
+        <button id="coverSearchGo" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium shrink-0">Go</button>
+      </div>
+
+      <section id="coverTabFormulas" class="space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-cat="All" class="cat-chip px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">All Topics</button>
+          <button type="button" data-cat="Mechanics" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200">Mechanics</button>
+          <button type="button" data-cat="Matter" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200">Matter</button>
+          <button type="button" data-cat="Waves" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200">Waves &amp; Optics</button>
+          <button type="button" data-cat="Electricity" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200">Electricity</button>
+          <button type="button" data-cat="Modern" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200">Modern</button>
+        </div>
+        <div id="formulaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="coverTabCalc" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Ohm's Law Calculator (V = I × R)</h2>
+            <span class="text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">SI Units</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Current I (Amps)</label>
+              <input id="calcI" type="number" step="any" value="2" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Resistance R (Ω)</label>
+              <input id="calcR" type="number" step="any" value="10" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Voltage V (Volts)</label>
+              <div id="calcVOut" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-bold text-indigo-700">20.00 V</div>
+            </div>
+          </div>
+          <div id="calcPOut" class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 border border-slate-100">Power (P = V × I): <strong class="text-slate-900">40.00 W</strong></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h2 class="text-sm font-bold text-slate-900">Kinetic Energy Calculator (KE = ½mv²)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Mass m (kg)</label>
+              <input id="keM" type="number" step="any" value="5" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Velocity v (m/s)</label>
+              <input id="keV" type="number" step="any" value="4" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Energy KE (Joules)</label>
+              <div id="keOut" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-bold text-indigo-700">40.00 J</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="coverTabQuiz" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Quick Practice MCQs</h2>
+            <span id="quizScoreBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Score: 0 / 5</span>
+          </div>
+          <div id="quizContainer" class="space-y-4"></div>
+          <button id="quizResetBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Reset Quiz</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-3 px-4 text-center text-[11px] text-slate-400">
+      Diploma Applied Physics Reference • Unit 1–6 Revision Sheet
+    </footer>
+  </div>
+
+  <!-- 2. PRIVATE LIVE HUB (RAM-ONLY SESSION, NO COOKIES/LOCALSTORAGE) -->
+  <div id="privateView" class="hidden fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col">
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 py-2.5 shrink-0">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-fuchsia-600 flex items-center justify-center text-xs font-bold shrink-0">US</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-semibold text-white truncate">Just Us</span>
+              <span id="myRoleBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Me</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-300 truncate">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500 inline-block shrink-0"></span>
+              <span id="statusText" class="truncate">Connecting…</span>
+            </div>
+          </div>
+        </div>
+        <button id="panicBtn" type="button" title="Instant Lock (Esc)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1 shrink-0">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Notes</span>
+        </button>
+      </div>
+
+      <div class="max-w-lg mx-auto mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-status="Free to talk" data-dot="bg-emerald-400" class="status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🟢 Free now</button>
+        <button type="button" data-status="Busy — wait" data-dot="bg-amber-400" class="status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">🟡 Busy</button>
+        <button type="button" data-status="Miss you ♥" data-dot="bg-rose-400" class="status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">💗 Miss you</button>
+        <button type="button" data-status="Going offline" data-dot="bg-slate-400" class="status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">⚪ Going offline</button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-hidden relative max-w-lg w-full mx-auto">
+      <!-- REELS -->
+      <section id="privTabReels" class="h-full flex flex-col">
+        <div class="px-3 py-2 flex items-center justify-between gap-2 bg-slate-950 border-b border-slate-800/80 shrink-0">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-reel-cat="All" class="reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500 text-white shrink-0">All</button>
+            <button type="button" data-reel-cat="Funny" class="reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 shrink-0">Funny</button>
+            <button type="button" data-reel-cat="Vibes" class="reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 shrink-0">Vibes</button>
+            <button type="button" data-reel-cat="Music" class="reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 shrink-0">Music</button>
+          </div>
+          <button id="openAddReelBtn" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-medium flex items-center gap-1 shrink-0 border border-slate-700">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+          </button>
+        </div>
+        <div id="reelFeed" class="flex-1 reel-scroll p-3 space-y-4"></div>
+      </section>
+
+      <!-- CHAT -->
+      <section id="privTabChat" class="hidden h-full flex flex-col">
+        <div class="px-3 py-2 flex items-center justify-between gap-2 bg-slate-950 border-b border-slate-800/80 shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="chatLiveDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+            <span id="chatLiveText" class="text-[11px] text-slate-300 truncate">Connecting…</span>
+          </div>
+          <button id="clearChatBtn" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium shrink-0">Clear All</button>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto px-3 py-3 space-y-2.5 no-scrollbar"></div>
+        <div id="partnerTypingBar" class="hidden px-4 py-1.5 bg-slate-950/90 text-[11px] text-rose-300 flex items-center gap-1.5 shrink-0">
+          <span class="inline-flex gap-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce" style="animation-delay:0.12s"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-bounce" style="animation-delay:0.24s"></span>
+          </span>
+          <span id="partnerTypingLabel">typing…</span>
+        </div>
+        <form id="chatForm" class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center gap-2 shrink-0">
+          <label title="Send photo/meme" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer shrink-0">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <input id="chatPhotoInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label title="Take quick photo" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer shrink-0">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <input id="chatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <input id="chatInput" type="text" autocomplete="off" placeholder="Write a message..." class="flex-1 bg-slate-800 text-white placeholder-slate-400 text-sm px-3.5 py-2 rounded-full outline-none border border-slate-700 focus:border-rose-500" />
+          <button type="submit" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-500 flex items-center justify-center text-white shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- GALLERY -->
+      <section id="privTabGallery" class="hidden h-full flex flex-col">
+        <div class="px-3 py-2.5 flex items-center justify-between bg-slate-950 border-b border-slate-800/80 shrink-0">
+          <span class="text-xs font-semibold text-slate-200">Shared Memes &amp; Pics</span>
+          <label class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1">
+            <i data-lucide="upload" class="w-3 h-3"></i> Upload
+            <input id="galleryUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div id="galleryGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 gap-2.5 content-start no-scrollbar"></div>
+      </section>
+    </main>
+
+    <nav class="bg-slate-900 border-t border-slate-800 shrink-0">
+      <div class="max-w-lg mx-auto grid grid-cols-3">
+        <button type="button" data-priv-tab="reels" class="priv-tab-btn py-2.5 flex flex-col items-center gap-1 text-rose-400">
+          <i data-lucide="play-square" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Reels</span>
+        </button>
+        <button type="button" data-priv-tab="chat" class="priv-tab-btn py-2.5 flex flex-col items-center gap-1 text-slate-400 relative">
+          <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">Chat</span>
+          <span id="chatUnreadDot" class="hidden absolute top-2 right-[34%] w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <button type="button" data-priv-tab="gallery" class="priv-tab-btn py-2.5 flex flex-col items-center gap-1 text-slate-400">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">Memes</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ADD REEL MODAL -->
+    <div id="addReelModal" class="hidden fixed inset-0 z-[60] bg-black/70 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 anim-in">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Add Video or YouTube Short</h3>
+          <button id="closeAddReelBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Upload Short Video (MP4 / WebM)</label>
+            <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 text-xs font-medium text-slate-200 cursor-pointer">
+              <i data-lucide="film" class="w-4 h-4 text-rose-400"></i>
+              <span id="newReelFileLabel">Choose video file from device</span>
+              <input id="newReelFile" type="file" accept="video/mp4,video/webm,video/*" class="hidden" />
+            </label>
+          </div>
+          <div class="text-center text-[10px] text-slate-500 uppercase tracking-wider">or paste a link</div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Direct .mp4/.webm URL or YouTube Shorts Link</label>
+            <input id="newReelUrl" type="url" placeholder="https://...mp4 or https://youtube.com/shorts/..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Caption / Note</label>
+            <input id="newReelCaption" type="text" placeholder="This reminded me of you 😂" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Category</label>
+            <select id="newReelCat" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none">
+              <option value="Funny">Funny</option>
+              <option value="Vibes">Vibes</option>
+              <option value="Music">Music</option>
+            </select>
+          </div>
+        </div>
+        <button id="saveReelBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Add to Shared Feed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. PASTE YOUR FREE SUPABASE PROJECT DETAILS HERE
+    //    (Dashboard -> Settings -> API)
+    // ============================================================
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+
+    const FORMULAS = [
+      { id: 1, cat: 'Mechanics', title: 'Equations of Motion', expr: 'v = u + at  |  s = ut + ½at²', note: 'Uniform acceleration kinematics' },
+      { id: 2, cat: 'Mechanics', title: "Newton's Second Law", expr: 'F = m × a', note: 'Force in Newtons (N)' },
+      { id: 3, cat: 'Mechanics', title: 'Kinetic Energy', expr: 'KE = ½mv²', note: 'Unit: Joule (J)' },
+      { id: 4, cat: 'Mechanics', title: 'Work & Power', expr: 'W = F·d·cosθ  |  P = W / t', note: 'Power in Watts (W)' },
+      { id: 5, cat: 'Matter', title: 'Stress & Strain', expr: 'σ = F / A  |  ε = ΔL / L', note: 'Hooke’s law: σ ∝ ε' },
+      { id: 6, cat: 'Matter', title: "Young's Modulus", expr: 'Y = (F · L) / (A · ΔL)', note: 'Elasticity constant (Pa)' },
+      { id: 7, cat: 'Waves', title: 'Wave Velocity', expr: 'v = f × λ', note: 'Frequency (Hz) × wavelength (m)' },
+      { id: 8, cat: 'Waves', title: "Snell's Law", expr: 'n₁ sinθ₁ = n₂ sinθ₂', note: 'Refraction across media' },
+      { id: 9, cat: 'Electricity', title: "Ohm's Law", expr: 'V = I × R', note: 'Voltage (V), Current (A), Resistance (Ω)' },
+      { id: 10, cat: 'Electricity', title: 'Electrical Power', expr: 'P = V·I = I²R = V² / R', note: 'Energy E = P × t' },
+      { id: 11, cat: 'Modern', title: 'Photon Energy', expr: 'E = h·f = hc / λ', note: 'h = 6.626 × 10⁻³⁴ J·s' },
+      { id: 12, cat: 'Modern', title: 'Band Gap (300 K)', expr: 'Si ≈ 1.1 eV  |  Ge ≈ 0.7 eV', note: 'Intrinsic semiconductors' },
+    ];
+
+    const MCQS = [
+      { q: 'What is the SI unit of electrical resistance?', opts: ['Volt', 'Ampere', 'Ohm', 'Watt'], ans: 2 },
+      { q: 'The dimensional formula for force (F = ma) is:', opts: ['MLT⁻¹', 'MLT⁻²', 'ML²T⁻²', 'M⁰LT⁻¹'], ans: 1 },
+      { q: 'Approximate energy band gap of Silicon at 300 K:', opts: ['0.7 eV', '1.1 eV', '3.2 eV', '5.5 eV'], ans: 1 },
+      { q: 'If frequency increases at constant speed, wavelength:', opts: ['Increases', 'Decreases', 'Stays same', 'Becomes zero'], ans: 1 },
+      { q: 'Young’s modulus is the ratio of:', opts: ['Strain / Stress', 'Force / Area', 'Stress / Strain', 'Work / Time'], ans: 2 },
+    ];
+
+    // RAM-only state
+    const state = {
+      unlocked: false,
+      role: null,
+      activeCat: 'All',
+      activeTab: 'reels',
+      searchQuery: '',
+      quizAnswers: {},
+      reelCat: 'All',
+      reels: [],
+      messages: [],
+      gallery: [],
+      partnerRow: { state: 'offline', activity: 'Offline', safety_label: 'Free to talk', safety_dot: 'bg-emerald-400', last_seen: null },
+      partnerLive: null,
+      partnerTyping: false,
+      channel: null,
+      heartbeat: null,
+      typingTimer: null,
+      partnerTypingTimer: null,
+    };
+
+    const partnerRole = () => (state.role === 'me' ? 'her' : 'me');
+    const partnerName = () => (partnerRole() === 'her' ? 'Her' : 'Me');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function extractYouTubeId(url) {
+      const m = (url || '').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function formatLastSeen(iso) {
+      if (!iso) return 'a while ago';
+      const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (diff < 60) return 'just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      const d = new Date(iso);
+      return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+    }
+
+    function activityLabel(tab) {
+      if (tab === 'reels') return 'Watching reels';
+      if (tab === 'chat') return 'In chat';
+      return 'Viewing memes';
+    }
+
+    function renderPresence() {
+      const live = state.partnerLive;
+      const row = state.partnerRow;
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      const cDot = document.getElementById('chatLiveDot');
+      const cTxt = document.getElementById('chatLiveText');
+      const tBar = document.getElementById('partnerTypingBar');
+      const tLbl = document.getElementById('partnerTypingLabel');
+
+      let dClass = 'bg-slate-500';
+      let line = `${partnerName()}: Offline • Last seen ${formatLastSeen(row.last_seen)}`;
+
+      if (state.partnerTyping) {
+        dClass = 'bg-rose-400';
+        line = `${partnerName()} is typing…`;
+        tBar.classList.remove('hidden');
+        tLbl.textContent = line;
+      } else {
+        tBar.classList.add('hidden');
+        if (live && live.state === 'online') {
+          dClass = row.safety_dot || 'bg-emerald-400';
+          const safety = row.safety_label && row.safety_label !== 'Free to talk' ? ` • ${row.safety_label}` : '';
+          line = `${partnerName()}: Online • ${live.activity || 'Active'}${safety}`;
+        } else if (live && live.state === 'away') {
+          dClass = 'bg-amber-400';
+          line = `${partnerName()}: Away • Last seen ${formatLastSeen(row.last_seen)}`;
+        }
+      }
+
+      dot.className = `w-2 h-2 rounded-full ${dClass} inline-block shrink-0`;
+      txt.textContent = line;
+      cDot.className = `w-2 h-2 rounded-full ${dClass} shrink-0`;
+      cTxt.textContent = line;
+    }
+
+    // ============================================================
+    // 2. SUPABASE LIVE SYNC
+    // ============================================================
+    async function pushMyStatus(st, act, safetyLabel, safetyDot) {
+      if (!state.role) return;
+      const payload = {
+        state: st,
+        activity: act || activityLabel(state.activeTab),
+        last_seen: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      if (safetyLabel) payload.safety_label = safetyLabel;
+      if (safetyDot) payload.safety_dot = safetyDot;
+      await sb.from('user_status').update(payload).eq('role', state.role);
+      if (state.channel && st !== 'offline') {
+        await state.channel.track({ role: state.role, state: st, activity: payload.activity });
+      }
+    }
+
+    async function loadInitialData() {
+      const [{ data: msgs }, { data: reels }, { data: gal }, { data: stRows }] = await Promise.all([
+        sb.from('messages').select('*').order('created_at', { ascending: true }).limit(100),
+        sb.from('reels').select('*').order('created_at', { ascending: false }).limit(50),
+        sb.from('gallery').select('*').order('created_at', { ascending: false }).limit(60),
+        sb.from('user_status').select('*'),
+      ]);
+      state.messages = msgs || [];
+      state.reels = reels || [];
+      state.gallery = gal || [];
+      const pRow = (stRows || []).find((r) => r.role === partnerRole());
+      if (pRow) state.partnerRow = pRow;
+      renderPresence();
+      renderReels();
+      renderChat();
+      renderGallery();
+    }
+
+    function connectRealtime() {
+      const ch = sb.channel('just-us-room', { config: { presence: { key: state.role } } });
+
+      ch.on('presence', { event: 'sync' }, () => {
+        const ps = ch.presenceState();
+        const partnerEntries = ps[partnerRole()];
+        state.partnerLive = partnerEntries && partnerEntries.length ? partnerEntries[partnerEntries.length - 1] : null;
+        renderPresence();
+      });
+
+      ch.on('broadcast', { event: 'typing' }, ({ payload }) => {
+        if (payload && payload.role === partnerRole()) {
+          state.partnerTyping = !!payload.typing;
+          clearTimeout(state.partnerTypingTimer);
+          if (state.partnerTyping) {
+            state.partnerTypingTimer = setTimeout(() => { state.partnerTyping = false; renderPresence(); }, 3000);
+          }
+          renderPresence();
+        }
+      });
+
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (p) => {
+        if (p.eventType === 'INSERT') {
+          if (!state.messages.some((m) => m.id === p.new.id)) state.messages.push(p.new);
+          if (p.new.sender !== state.role && state.activeTab !== 'chat') {
+            document.getElementById('chatUnreadDot').classList.remove('hidden');
+          }
+        } else if (p.eventType === 'UPDATE') {
+          state.messages = state.messages.map((m) => (m.id === p.new.id ? p.new : m));
+        } else if (p.eventType === 'DELETE') {
+          state.messages = state.messages.filter((m) => m.id !== p.old.id);
+        }
+        renderChat();
+      });
+
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'reels' }, (p) => {
+        if (p.eventType === 'INSERT') { if (!state.reels.some((x) => x.id === p.new.id)) state.reels.unshift(p.new); }
+        else if (p.eventType === 'UPDATE') state.reels = state.reels.map((r) => (r.id === p.new.id ? p.new : r));
+        else if (p.eventType === 'DELETE') state.reels = state.reels.filter((r) => r.id !== p.old.id);
+        renderReels();
+      });
+
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'gallery' }, (p) => {
+        if (p.eventType === 'INSERT') { if (!state.gallery.some((x) => x.id === p.new.id)) state.gallery.unshift(p.new); }
+        else if (p.eventType === 'UPDATE') state.gallery = state.gallery.map((g) => (g.id === p.new.id ? p.new : g));
+        else if (p.eventType === 'DELETE') state.gallery = state.gallery.filter((g) => g.id !== p.old.id);
+        renderGallery();
+      });
+
+      ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'user_status' }, (p) => {
+        if (p.new.role === partnerRole()) {
+          state.partnerRow = p.new;
+          renderPresence();
+        }
+      });
+
+      ch.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await pushMyStatus('online', activityLabel(state.activeTab));
+        }
+      });
+
+      state.channel = ch;
+      clearInterval(state.heartbeat);
+      clearInterval(state.syncTimer);
+      state.heartbeat = setInterval(() => {
+        if (state.unlocked) {
+          pushMyStatus(document.hidden ? 'away' : 'online', activityLabel(state.activeTab));
+          renderPresence();
+        }
+      }, 30000);
+      clearInterval(state.syncTimer);
+      state.syncTimer = setInterval(async () => {
+        if (!state.unlocked || document.hidden) return;
+        const { data: msgs } = await sb.from('messages').select('*').order('created_at', { ascending: true }).limit(100);
+        if (msgs && msgs.length !== state.messages.length) {
+          state.messages = msgs;
+          renderChat();
+        }
+        const { data: stRows } = await sb.from('user_status').select('*');
+        const pRow = (stRows || []).find((r) => r.role === partnerRole());
+        if (pRow) { state.partnerRow = pRow; renderPresence(); }
+      }, 4000);
+    }
+
+    async function tryUnlock(code) {
+      if (!code || code.length < 3) return;
+      if (SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+        showToast('Add your Supabase URL & Anon Key first');
+        return;
+      }
+      const { data: role, error } = await sb.rpc('verify_unlock_code', { input_code: code });
+      if (error || !role) return;
+      state.unlocked = true;
+      state.role = role;
+      state.activeTab = 'reels';
+      document.getElementById('myRoleBadge').textContent = role === 'me' ? 'Me' : 'Her';
+      document.getElementById('coverSearchInput').value = '';
+      document.getElementById('coverView').classList.add('hidden');
+      document.getElementById('privateView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      await loadInitialData();
+      connectRealtime();
+    }
+
+    function lockToCover() {
+      document.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (_) {} });
+      clearInterval(state.heartbeat);
+      if (state.role) {
+        sb.from('user_status').update({
+          state: 'offline',
+          activity: 'Offline',
+          last_seen: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }).eq('role', state.role);
+      }
+      if (state.channel) {
+        try { state.channel.untrack(); sb.removeChannel(state.channel); } catch (_) {}
+        state.channel = null;
+      }
+      state.unlocked = false;
+      state.role = null;
+      state.messages = [];
+      state.reels = [];
+      state.gallery = [];
+      document.getElementById('addReelModal').classList.add('hidden');
+      document.getElementById('privateView').classList.add('hidden');
+      document.getElementById('coverView').classList.remove('hidden');
+      document.getElementById('coverSearchInput').value = '';
+    }
+
+    async function uploadMedia(file, folder) {
+      const ext = (file.name.split('.').pop() || 'bin').replace(/[^a-z0-9]/gi, '');
+      const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from('hub-media').upload(path, file, { cacheControl: '3600', upsert: false });
+      if (error) throw error;
+      return sb.storage.from('hub-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    // ============================================================
+    // 3. UI RENDERERS
+    // ============================================================
+    function renderFormulas() {
+      const grid = document.getElementById('formulaGrid');
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = FORMULAS.filter((f) => (state.activeCat === 'All' || f.cat === state.activeCat) && (!q || f.title.toLowerCase().includes(q) || f.expr.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q)));
+      grid.innerHTML = filtered.length
+        ? filtered.map((f) => `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(f.title)}</h3>
+              <span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">${escapeHtml(f.cat)}</span>
+            </div>
+            <div class="font-mono text-sm text-indigo-700 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">${escapeHtml(f.expr)}</div>
+            <p class="text-xs text-slate-500 mt-2">${escapeHtml(f.note)}</p>
+          </div>`).join('')
+        : `<div class="col-span-full text-center py-8 text-sm text-slate-400">No formulas match "${escapeHtml(state.searchQuery)}".</div>`;
+    }
+
+    function updateCalcs() {
+      const i = parseFloat(document.getElementById('calcI').value) || 0;
+      const r = parseFloat(document.getElementById('calcR').value) || 0;
+      document.getElementById('calcVOut').textContent = `${(i * r).toFixed(2)} V`;
+      document.getElementById('calcPOut').innerHTML = `Power (P = V × I): <strong class="text-slate-900">${(i * r * i).toFixed(2)} W</strong>`;
+      const m = parseFloat(document.getElementById('keM').value) || 0;
+      const v = parseFloat(document.getElementById('keV').value) || 0;
+      document.getElementById('keOut').textContent = `${(0.5 * m * v * v).toFixed(2)} J`;
+    }
+
+    function renderQuiz() {
+      const c = document.getElementById('quizContainer');
+      const score = MCQS.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.ans ? 1 : 0), 0);
+      document.getElementById('quizScoreBadge').textContent = `Score: ${score} / ${MCQS.length}`;
+      c.innerHTML = MCQS.map((item, idx) => {
+        const picked = state.quizAnswers[idx];
+        return `<div class="border border-slate-100 rounded-xl p-3.5 bg-slate-50/70 space-y-2.5">
+          <p class="text-sm font-semibold text-slate-800">${idx + 1}. ${escapeHtml(item.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${item.opts.map((opt, oIdx) => {
+            let cls = 'bg-white border-slate-200 text-slate-700';
+            if (picked !== undefined) cls = oIdx === item.ans ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-semibold' : oIdx === picked ? 'bg-rose-50 border-rose-400 text-rose-700' : cls;
+            return `<button type="button" data-q="${idx}" data-o="${oIdx}" class="mcq-opt text-left px-3 py-2 rounded-lg border text-xs ${cls}">${escapeHtml(opt)}</button>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('');
+      c.querySelectorAll('.mcq-opt').forEach((b) => b.addEventListener('click', () => { state.quizAnswers[Number(b.dataset.q)] = Number(b.dataset.o); renderQuiz(); }));
+    }
+
+    function renderReels() {
+      const feed = document.getElementById('reelFeed');
+      const items = state.reels.filter((r) => state.reelCat === 'All' || r.category === state.reelCat);
+      if (!items.length) {
+        feed.innerHTML = `<div class="text-center text-slate-400 text-sm py-12">No clips yet. Tap <strong>+ Add</strong> to upload an MP4 or paste a YouTube Short link.</div>`;
+        return;
+      }
+      feed.innerHTML = items.map((r) => {
+        const liked = (r.liked_by || []).includes(state.role);
+        return `<article class="reel-card rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-lg flex flex-col">
+          ${r.video_url ? `<div class="relative w-full aspect-[9/14] max-h-[380px] bg-black flex items-center justify-center"><video src="${escapeHtml(r.video_url)}" class="w-full h-full object-contain bg-black" controls playsinline loop preload="metadata"></video></div>`
+          : r.youtube_id ? `<div class="relative w-full bg-black flex flex-col"><div class="relative w-full aspect-[9/14] max-h-[340px] bg-black"><iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(r.youtube_id)}?rel=0&modestbranding=1" class="w-full h-full border-0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><a href="https://youtube.com/shorts/${escapeHtml(r.youtube_id)}" target="_blank" rel="noopener noreferrer" class="text-center text-[11px] text-rose-300 bg-slate-950 py-1.5 border-t border-slate-800">Open clip ↗</a></div>`
+          : `<div class="min-h-[260px] bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 flex flex-col items-center justify-center p-6 text-center"><div class="text-4xl mb-2">✨</div><p class="text-base font-semibold text-white">${escapeHtml(r.caption)}</p></div>`}
+          <div class="p-3 bg-slate-900 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(r.caption)}</p>
+              <p class="text-[10px] text-slate-400">From ${r.author === 'me' ? 'Me' : 'Her'} • ${escapeHtml(r.category)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-like-reel="${r.id}" class="like-reel-btn px-2.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 ${liked ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'}">${liked ? '❤️' : '🤍'} <span>${r.likes || 0}</span></button>
+              <button type="button" data-share-reel="${r.id}" class="share-reel-btn px-2.5 py-1.5 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-medium flex items-center gap-1"><i data-lucide="send" class="w-3.5 h-3.5"></i> Send</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      feed.querySelectorAll('.like-reel-btn').forEach((btn) => btn.addEventListener('click', async () => {
+        const r = state.reels.find((x) => x.id === btn.dataset.likeReel);
+        if (!r) return;
+        const set = new Set(r.liked_by || []);
+        set.has(state.role) ? set.delete(state.role) : set.add(state.role);
+        await sb.from('reels').update({ liked_by: [...set], likes: set.size }).eq('id', r.id);
+      }));
+
+      feed.querySelectorAll('.share-reel-btn').forEach((btn) => btn.addEventListener('click', async () => {
+        const r = state.reels.find((x) => x.id === btn.dataset.shareReel);
+        if (!r) return;
+        const { data, error } = await sb.from('messages').insert({
+          sender: state.role,
+          text: `Shared a ${r.category} clip: "${r.caption}"`,
+          reel_url: r.youtube_id ? `https://youtube.com/shorts/${r.youtube_id}` : (r.video_url || null),
+        }).select().single();
+        if (error) { showToast('Share error: ' + error.message); return; }
+        if (data && !state.messages.some((m) => m.id === data.id)) { state.messages.push(data); renderChat(); }
+        showToast('Sent to chat!');
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      if (!state.messages.length) {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-500">Chat is clean. Start a message below.</div>`;
+        return;
+      }
+      box.innerHTML = state.messages.map((m) => {
+        const mine = m.sender === state.role;
+        return `<div class="flex flex-col ${mine ? 'items-end' : 'items-start'} anim-in">
+          <div data-msg-id="${m.id}" class="msg-bubble max-w-[82%] rounded-2xl px-3.5 py-2 text-sm cursor-pointer select-none ${mine ? 'bg-rose-600 text-white rounded-br-sm' : 'bg-slate-800 text-slate-100 rounded-bl-sm border border-slate-700'}">
+            ${m.image_url ? `<img src="${escapeHtml(m.image_url)}" alt="Shared photo" class="rounded-xl max-w-full max-h-56 object-cover mb-1.5" />` : ''}
+            ${m.text ? `<p class="leading-snug break-words">${escapeHtml(m.text)}</p>` : ''}
+            ${m.reel_url ? `<a href="${escapeHtml(m.reel_url)}" target="_blank" rel="noopener" class="inline-block mt-1 text-[11px] underline text-rose-100">Open clip ↗</a>` : ''}
+            <div class="text-right mt-1 text-[10px] ${mine ? 'text-rose-100/80' : 'text-slate-400'}">${formatTime(m.created_at)}</div>
+          </div>
+          ${m.reactions && m.reactions.length ? `<div class="text-xs -mt-1.5 px-1.5 py-0.5 rounded-full bg-slate-900 border border-slate-700">${m.reactions.join(' ')}</div>` : ''}
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.msg-bubble').forEach((b) => b.addEventListener('dblclick', async () => {
+        const m = state.messages.find((x) => x.id === b.dataset.msgId);
+        if (!m) return;
+        const set = new Set(m.reactions || []);
+        set.has('❤️') ? set.delete('❤️') : set.add('❤️');
+        await sb.from('messages').update({ reactions: [...set] }).eq('id', m.id);
+      }));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      if (!state.gallery.length) {
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-12">No memes or pics yet. Tap Upload above.</div>`;
+        return;
+      }
+      grid.innerHTML = state.gallery.map((g) => {
+        const liked = (g.liked_by || []).includes(state.role);
+        return `<div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900 flex flex-col">
+          <img src="${escapeHtml(g.image_url)}" alt="${escapeHtml(g.caption)}" class="w-full h-36 object-cover bg-slate-950" />
+          <div class="p-2.5 flex items-center justify-between text-[10px] text-slate-400">
+            <span>${g.author === 'me' ? 'Me' : 'Her'}</span>
+            <button type="button" data-like-gal="${g.id}" class="like-gal-btn px-2 py-0.5 rounded-full ${liked ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-300'}">${liked ? '❤️' : '🤍'} ${g.likes || 0}</button>
+          </div>
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('.like-gal-btn').forEach((btn) => btn.addEventListener('click', async () => {
+        const g = state.gallery.find((x) => x.id === btn.dataset.likeGal);
+        if (!g) return;
+        const set = new Set(g.liked_by || []);
+        set.has(state.role) ? set.delete(state.role) : set.add(state.role);
+        await sb.from('gallery').update({ liked_by: [...set], likes: set.size }).eq('id', g.id);
+      }));
+    }
+
+    // ============================================================
+    // 4. INIT
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.cover-tab-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const tab = btn.dataset.coverTab;
+        document.querySelectorAll('.cover-tab-btn').forEach((b) => { b.className = 'cover-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100'; });
+        btn.className = 'cover-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+        document.getElementById('coverTabFormulas').classList.toggle('hidden', tab !== 'formulas');
+        document.getElementById('coverTabCalc').classList.toggle('hidden', tab !== 'calc');
+        document.getElementById('coverTabQuiz').classList.toggle('hidden', tab !== 'quiz');
+      }));
+
+      const si = document.getElementById('coverSearchInput');
+      const runSearch = () => { state.searchQuery = si.value; renderFormulas(); tryUnlock(si.value.trim()); };
+      si.addEventListener('input', () => { state.searchQuery = si.value; renderFormulas(); if (/^\d{4,6}$/.test(si.value.trim())) tryUnlock(si.value.trim()); });
+      si.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+      document.getElementById('coverSearchGo').addEventListener('click', runSearch);
+
+      document.querySelectorAll('.cat-chip').forEach((chip) => chip.addEventListener('click', () => {
+        state.activeCat = chip.dataset.cat;
+        document.querySelectorAll('.cat-chip').forEach((c) => { c.className = 'cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200'; });
+        chip.className = 'cat-chip px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        renderFormulas();
+      }));
+
+      ['calcI', 'calcR', 'keM', 'keV'].forEach((id) => document.getElementById(id).addEventListener('input', updateCalcs));
+      document.getElementById('quizResetBtn').addEventListener('click', () => { state.quizAnswers = {}; renderQuiz(); });
+
+      document.getElementById('panicBtn').addEventListener('click', lockToCover);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.unlocked) lockToCover(); });
+      document.addEventListener('visibilitychange', () => { if (state.unlocked) pushMyStatus(document.hidden ? 'away' : 'online', activityLabel(state.activeTab)); });
+      window.addEventListener('beforeunload', () => { if (state.unlocked && state.role) lockToCover(); });
+
+      document.querySelectorAll('.status-chip').forEach((chip) => chip.addEventListener('click', () => {
+        document.querySelectorAll('.status-chip').forEach((c) => { c.className = 'status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700'; });
+        chip.className = 'status-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/20 text-rose-200 border border-rose-500/40';
+        pushMyStatus('online', activityLabel(state.activeTab), chip.dataset.status, chip.dataset.dot);
+      }));
+
+      document.querySelectorAll('.priv-tab-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const tab = btn.dataset.privTab;
+        state.activeTab = tab;
+        document.querySelectorAll('.priv-tab-btn').forEach((b) => { b.className = 'priv-tab-btn py-2.5 flex flex-col items-center gap-1 text-slate-400 relative'; });
+        btn.className = 'priv-tab-btn py-2.5 flex flex-col items-center gap-1 text-rose-400 relative';
+        document.getElementById('privTabReels').classList.toggle('hidden', tab !== 'reels');
+        document.getElementById('privTabChat').classList.toggle('hidden', tab !== 'chat');
+        document.getElementById('privTabGallery').classList.toggle('hidden', tab !== 'gallery');
+        if (tab === 'chat') { document.getElementById('chatUnreadDot').classList.add('hidden'); renderChat(); }
+        pushMyStatus('online', activityLabel(tab));
+      }));
+
+      document.querySelectorAll('.reel-cat-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.reelCat = btn.dataset.reelCat;
+        document.querySelectorAll('.reel-cat-btn').forEach((b) => { b.className = 'reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 shrink-0'; });
+        btn.className = 'reel-cat-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500 text-white shrink-0';
+        renderReels();
+      }));
+
+      let pendingReelFile = null;
+      const rfi = document.getElementById('newReelFile');
+      const rfl = document.getElementById('newReelFileLabel');
+      rfi.addEventListener('change', (e) => { pendingReelFile = e.target.files[0] || null; rfl.textContent = pendingReelFile ? pendingReelFile.name : 'Choose video file from device'; });
+      document.getElementById('openAddReelBtn').addEventListener('click', () => document.getElementById('addReelModal').classList.remove('hidden'));
+      document.getElementById('closeAddReelBtn').addEventListener('click', () => document.getElementById('addReelModal').classList.add('hidden'));
+      document.getElementById('saveReelBtn').addEventListener('click', async () => {
+        try {
+          const url = document.getElementById('newReelUrl').value.trim();
+          const caption = document.getElementById('newReelCaption').value.trim() || 'Shared clip';
+          const category = document.getElementById('newReelCat').value;
+          let video_url = null;
+          let youtube_id = null;
+          if (pendingReelFile) {
+            showToast('Uploading video…');
+            video_url = await uploadMedia(pendingReelFile, 'reels');
+          } else {
+            youtube_id = extractYouTubeId(url);
+            if (!youtube_id && url) video_url = url;
+          }
+          const { data: rData, error: rErr } = await sb.from('reels').insert({ author: state.role, category, caption, youtube_id, video_url }).select().single();
+          if (rErr) { showToast('Reel error: ' + rErr.message); return; }
+          if (rData && !state.reels.some((x) => x.id === rData.id)) { state.reels.unshift(rData); renderReels(); }
+          pendingReelFile = null; rfi.value = ''; rfl.textContent = 'Choose video file from device';
+          document.getElementById('newReelUrl').value = '';
+          document.getElementById('newReelCaption').value = '';
+          document.getElementById('addReelModal').classList.add('hidden');
+          showToast('Added to feed!');
+        } catch (err) {
+          showToast('Upload failed — check Supabase Storage');
+        }
+      });
+
+      const chatInput = document.getElementById('chatInput');
+      chatInput.addEventListener('input', () => {
+        if (!state.channel) return;
+        const typing = chatInput.value.trim().length > 0;
+        state.channel.send({ type: 'broadcast', event: 'typing', payload: { role: state.role, typing } });
+        clearTimeout(state.typingTimer);
+        if (typing) state.typingTimer = setTimeout(() => { state.channel && state.channel.send({ type: 'broadcast', event: 'typing', payload: { role: state.role, typing: false } }); }, 2000);
+      });
+
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        chatInput.value = '';
+        if (state.channel) state.channel.send({ type: 'broadcast', event: 'typing', payload: { role: state.role, typing: false } });
+        const { data, error } = await sb.from('messages').insert({ sender: state.role, text }).select().single();
+        if (error) {
+          chatInput.value = text;
+          showToast('Send error: ' + (error.message || 'Check permissions'));
+          return;
+        }
+        if (data && !state.messages.some((m) => m.id === data.id)) {
+          state.messages.push(data);
+          renderChat();
+        }
+      });
+
+      document.getElementById('clearChatBtn').addEventListener('click', async () => {
+        const { error } = await sb.from('messages').delete().neq('sender', '');
+        if (error) {
+          showToast('Clear error: ' + (error.message || 'Failed'));
+          return;
+        }
+        state.messages = [];
+        renderChat();
+        showToast('Chat cleared for both');
+      });
+
+      ['chatPhotoInput', 'chatCameraInput'].forEach((id) => document.getElementById(id).addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          showToast('Uploading photo…');
+          const url = await uploadMedia(file, 'chat');
+          const { data, error } = await sb.from('messages').insert({ sender: state.role, image_url: url }).select().single();
+          if (error) { showToast('Photo error: ' + error.message); return; }
+          if (data && !state.messages.some((m) => m.id === data.id)) { state.messages.push(data); renderChat(); }
+        } catch (err) { showToast('Upload failed: ' + (err.message || 'Check storage')); }
+      }));
+
+      document.getElementById('galleryUploadInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          showToast('Uploading meme…');
+          const url = await uploadMedia(file, 'gallery');
+          const { data, error } = await sb.from('gallery').insert({ author: state.role, caption: '', image_url: url }).select().single();
+          if (error) { showToast('Gallery error: ' + error.message); return; }
+          if (data && !state.gallery.some((g) => g.id === data.id)) { state.gallery.unshift(data); renderGallery(); }
+          showToast('Uploaded!');
+        } catch (err) { showToast('Upload failed: ' + (err.message || 'Check storage')); }
+      });
+
+      renderFormulas(); updateCalcs(); renderQuiz();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
